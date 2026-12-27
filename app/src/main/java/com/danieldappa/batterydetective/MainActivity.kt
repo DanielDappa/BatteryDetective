@@ -152,15 +152,56 @@ private fun sample(ctx:Context,bm:BatteryManager):Reading {
         item { Card(colors=CardDefaults.cardColors(containerColor=CardBg),shape=RoundedCornerShape(22.dp)){Column(Modifier.padding(16.dp)){Text("LIVE BATTERY TREND",color=Muted,fontWeight=FontWeight.Bold);Spacer(Modifier.height(12.dp));if(points.size>1)Canvas(Modifier.fillMaxWidth().height(76.dp)){val min=points.minOf{it.level}.toFloat();val max=points.maxOf{it.level}.toFloat();val range=(max-min).coerceAtLeast(1f);val path=Path();points.forEachIndexed{idx,p->val x=size.width*idx/(points.size-1).toFloat();val y=size.height-(p.level-min)/range*size.height;if(idx==0)path.moveTo(x,y)else path.lineTo(x,y)};drawPath(path,Mint,style=Stroke(3.dp.toPx(),cap=StrokeCap.Round))}else Text("Collecting samples…",color=Muted);Text("Refreshes approximately every second while open.",color=Muted,style=MaterialTheme.typography.bodySmall)} } }
         item {
             Text("SESSION INSIGHTS",color=Mint,fontWeight=FontWeight.Bold)
-            Card(colors=CardDefaults.cardColors(containerColor=CardBg),shape=RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text(sessionSummary,color=Color.White,fontWeight=FontWeight.SemiBold)
-                    val tempC = r.temp / 10.0
-                    Text(if(tempC >= 42.0) "⚠ Battery temperature is high. Stop intensive use and let the phone cool." else "Temperature status: ${if(tempC >= 38.0) "Warm" else "Normal"}",color=if(tempC >= 42.0) Warm else Muted)
-                    Text("Runtime estimate: ${if(r.ma != null && r.ma > 0 && r.uah != null) "%.1f hours (rough estimate)".format(Locale.US, (r.uah/1000.0)/r.ma) else "Collecting reliable capacity/current data"}",color=Muted)
-                    Text("Low-battery alert threshold",color=Color.White,fontWeight=FontWeight.SemiBold)
-                    var slider by remember(alertAt) { mutableFloatStateOf(alertAt.toFloat()) }
-                    Slider(value=slider,onValueChange={slider=it},valueRange=10f..50f,steps=7,onValueChangeFinished={onAlertAt(slider.toInt())})
+            Card(
+    colors = CardDefaults.cardColors(containerColor = CardBg),
+    shape = RoundedCornerShape(18.dp)
+) {
+    Column(
+        Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(sessionSummary, color = Color.White, fontWeight = FontWeight.SemiBold)
+
+        val tempC = r.temp / 10.0
+        val currentMa = r.ma
+        val chargeCounter = r.uah
+
+        Text(
+            if (tempC >= 42.0)
+                "⚠ Battery temperature is high. Stop intensive use and let the phone cool."
+            else
+                "Temperature status: ${if (tempC >= 38.0) "Warm" else "Normal"}",
+            color = if (tempC >= 42.0) Warm else Muted
+        )
+
+        Text(
+            "Runtime estimate: ${
+                if (currentMa != null && currentMa > 0 && chargeCounter != null)
+                    "%.1f hours (rough estimate)".format(
+                        Locale.US,
+                        (chargeCounter / 1000.0) / currentMa
+                    )
+                else
+                    "Collecting reliable capacity/current data"
+            }",
+            color = Muted
+        )
+
+        Text("Low-battery alert threshold", color = Color.White, fontWeight = FontWeight.SemiBold)
+
+        var slider by remember(alertAt) {
+            mutableFloatStateOf(alertAt.toFloat())
+        }
+
+        Slider(
+            value = slider,
+            onValueChange = { slider = it },
+            valueRange = 10f..50f,
+            steps = 7,
+            onValueChangeFinished = { onAlertAt(slider.toInt()) }
+        )
+    }
+}
                     Text("Alert setting: ${alertAt}%",color=Mint)
                 }
             }
