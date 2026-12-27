@@ -204,8 +204,6 @@ private fun sample(ctx:Context,bm:BatteryManager):Reading {
 }
                     Text("Alert setting: ${alertAt}%",color=Mint)
                 }
-            }
-        }
         item { Text("HEALTH INSIGHT",color=Mint,fontWeight=FontWeight.Bold);Text("Android does not expose true battery health consistently. We'll only show an estimated health score when the phone provides enough trustworthy capacity data. A true health estimate needs a design-capacity baseline and repeated full-charge capacity observations.",color=Muted) }
     }
 }
